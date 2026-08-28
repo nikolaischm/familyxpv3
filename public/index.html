@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Familien XP Quest Hub 🏆</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glass-nav {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glow-purple {
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.25);
+    }
+    .glow-amber {
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+    }
+    /* Smooth transitions */
+    .btn-action {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-action:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <div id="loginModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 z-50">
+    <div class="glass-card rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-700">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white text-3xl mb-3 shadow-lg">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h2 class="text-2xl font-black text-white">Familien XP Hub</h2>
+        <p class="text-slate-400 text-sm mt-1">Bitte wähle deinen Account & Passwort</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Benutzer auswählen</label>
+          <select id="loginUserSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 text-sm">
+            <option value="elke">Elke</option>
+            <option value="martin">Martin</option>
+            <option value="nikolai">Nikolai</option>
+            <option value="amelie">Amelie</option>
+            <option value="admin">⚙️ Admin (Verwaltung)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Passwort</label>
+          <input type="password" id="loginPassword" placeholder="Passwort eingeben..." required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-indigo-500 text-sm">
+        </div>
+
+        <div id="loginError" class="text-rose-400 text-xs hidden font-medium text-center">
+          <i class="fa-solid fa-circle-exclamation mr-1"></i> Falsches Passwort!
+        </div>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg btn-action">
+          Anmelden <i class="fa-solid fa-arrow-right ml-2"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    
+    <nav class="glass-nav sticky top-0 z-40 px-4 py-3 mb-6">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-400 to-purple-600 flex items-center justify-center font-black text-xl shadow-md">
+            ⚡
+          </div>
+          <div>
+            <h1 class="text-lg font-black tracking-tight text-white leading-none">Familien XP Quest Hub</h1>
+            <span class="text-xs text-indigo-300 font-medium" id="syncStatus">
+              <i class="fa-solid fa-cloud-check text-emerald-400 mr-1"></i> Netlify Blobs Synchronisiert
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-1.5 flex items-center space-x-2">
+            <div id="userAvatar" class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 font-bold flex items-center justify-center text-xs">
+              U
+            </div>
+            <div class="text-xs">
+              <div class="text-slate-400">Angemeldet als:</div>
+              <div id="currentUserName" class="font-bold text-white leading-none">--</div>
+            </div>
+          </div>
+
+          <button onclick="logout()" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700 text-xs transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 space-y-6">
+
+      <div class="glass-card rounded-2xl p-5 border border-indigo-500/30 glow-purple relative overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 relative z-10">
+          
+          <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-4 flex items-start space-x-3">
+            <div class="text-3xl text-emerald-400">🎁</div>
+            <div>
+              <div class="text-xs uppercase font-extrabold text-emerald-400 tracking-wider">Wochen-Belohnung</div>
+              <div id="rewardText" class="font-bold text-slate-100 text-sm mt-0.5">--</div>
+            </div>
+          </div>
+
+          <div class="bg-rose-950/40 border border-rose-500/30 rounded-xl p-4 flex items-start space-x-3">
+            <div class="text-3xl text-rose-400">⚠️</div>
+            <div>
+              <div class="text-xs uppercase font-extrabold text-rose-400 tracking-wider">Wochen-Bestrafung</div>
+              <div id="penaltyText" class="font-bold text-slate-100 text-sm mt-0.5">--</div>
+            </div>
+          </div>
+
+          <div class="bg-amber-950/40 border border-amber-500/30 rounded-xl p-4 flex items-start space-x-3">
+            <div class="text-3xl text-amber-400">⏳</div>
+            <div>
+              <div class="text-xs uppercase font-extrabold text-amber-400 tracking-wider">Nächster Reset</div>
+              <div id="resetCountdown" class="font-black text-slate-100 text-base mt-0.5">--</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
+        <button onclick="switchTab('leaderboard')" id="tabBtn-leaderboard" class="tab-btn active bg-indigo-600 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+          <i class="fa-solid fa-trophy text-amber-300"></i> Rangliste
+        </button>
+        <button onclick="switchTab('tasks')" id="tabBtn-tasks" class="tab-btn bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-indigo-400"></i> Offizielle Aufgaben
+        </button>
+        <button onclick="switchTab('proposals')" id="tabBtn-proposals" class="tab-btn bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+          <i class="fa-solid fa-lightbulb text-amber-400"></i> Vorschläge <span id="proposalBadge" class="bg-amber-500/20 text-amber-300 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+        <button onclick="switchTab('active')" id="tabBtn-active" class="tab-btn bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+          <i class="fa-solid fa-spinner text-purple-400"></i> In Arbeit & Bestätigung <span id="activeBadge" class="bg-purple-500/20 text-purple-300 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+        <button onclick="switchTab('admin')" id="tabBtn-admin" class="tab-btn bg-slate-800 text-slate-300 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+          <i class="fa-solid fa-user-gear text-slate-400"></i> Admin
+        </button>
+      </div>
+
+      <div id="tab-leaderboard" class="tab-content space-y-4">
+        <div class="glass-card rounded-2xl p-6 border border-slate-800">
+          <h2 class="text-xl font-black text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-crown text-amber-400"></i> Aktuelle Wochen-Rangliste
+          </h2>
+          <div id="leaderboardList" class="space-y-3">
+            </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 border border-slate-800">
+          <h3 class="text-md font-bold text-slate-300 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Letzte Aktivitäten
+          </h3>
+          <div id="activityLog" class="space-y-2 text-xs text-slate-400 max-h-48 overflow-y-auto pr-2">
+            </div>
+        </div>
+      </div>
+
+      <div id="tab-tasks" class="tab-content hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-black text-white">Verfügbare Aufgaben</h2>
+          <span class="text-xs text-slate-400">Reservierungen verfallen nach 5 Std. (-10 XP Bestrafung!)</span>
+        </div>
+        <div id="officialTasksList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          </div>
+      </div>
+
+      <div id="tab-proposals" class="tab-content hidden space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black text-white">Aufgaben-Vorschläge</h2>
+            <p class="text-xs text-slate-400">Vorschläge benötigen mindestens 2 Bestätigungen anderer Mitglieder, um offiziell zu werden.</p>
+          </div>
+          <button onclick="openNewProposalModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl btn-action flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Neue Aufgabe vorschlagen
+          </button>
+        </div>
+
+        <div id="proposedTasksList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          </div>
+      </div>
+
+      <div id="tab-active" class="tab-content hidden space-y-4">
+        <h2 class="text-xl font-black text-white">Aufgaben in Bearbeitung & Verifizierung</h2>
+        <div id="activeTasksList" class="space-y-4">
+          </div>
+      </div>
+
+      <div id="tab-admin" class="tab-content hidden space-y-6">
+        <div id="adminAuthNotice" class="glass-card rounded-2xl p-6 border border-rose-500/30 text-center space-y-3">
+          <div class="text-4xl">🔒</div>
+          <h2 class="text-xl font-bold text-white">Admin-Bereich geschützt</h2>
+          <p class="text-xs text-slate-400">Bitte als 'Admin' anmelden, um Aufgaben, Wochendatum und Belohnungen einzustellen.</p>
+        </div>
+
+        <div id="adminPanelControls" class="space-y-6 hidden">
+          <div class="glass-card rounded-2xl p-6 border border-slate-800">
+            <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-circle-plus text-indigo-400"></i> Neue offizielle Aufgabe direkt erstellen
+            </h3>
+            <form onsubmit="adminCreateTask(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Aufgabenname</label>
+                <input type="text" id="adminTaskTitle" placeholder="z.B. Spülmaschine ausräumen" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Kategorie / Sache</label>
+                <input type="text" id="adminTaskSache" placeholder="z.B. Haushalt" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-300 mb-1">Beschreibung</label>
+                <textarea id="adminTaskDesc" placeholder="Kurze Erklärung was gemacht werden muss..." rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Richtzeit (Minuten)</label>
+                <input type="number" id="adminTaskDuration" min="1" value="15" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">XP Belohnung</label>
+                <input type="number" id="adminTaskXP" min="5" value="20" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm btn-action">
+                  <i class="fa-solid fa-check mr-2"></i> Aufgabe veröffentlichen
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 border border-slate-800 space-y-4">
+            <h3 class="text-lg font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-amber-400"></i> Wochen-Einstellungen & Reset
+            </h3>
+            
+            <form onsubmit="saveAdminSettings(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Belohnung für den Gewinner</label>
+                <input type="text" id="adminRewardInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Bestrafung für den Letztplatzierten</label>
+                <input type="text" id="adminPenaltyInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Nächster Reset (Datum & Uhrzeit)</label>
+                <input type="datetime-local" id="adminResetDateInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+              </div>
+              <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-sm btn-action">
+                <i class="fa-solid fa-floppy-disk mr-2"></i> Einstellungen speichern
+              </button>
+            </form>
+
+            <div class="pt-4 border-t border-slate-800 flex flex-wrap gap-3">
+              <button onclick="manualResetXP()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl text-xs btn-action">
+                <i class="fa-solid fa-rotate-right mr-1"></i> XP jetzt auf 0 zurücksetzen
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 border border-slate-800">
+            <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-key text-purple-400"></i> Passwörter verwalten
+            </h3>
+            <div id="adminPasswordList" class="space-y-3">
+              </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="proposalModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="glass-card rounded-2xl p-6 max-w-lg w-full border border-slate-700">
+      <h3 class="text-xl font-black text-white mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-lightbulb text-amber-400"></i> Neue Aufgabe vorschlagen
+      </h3>
+      <form onsubmit="submitProposal(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Titel / Aufgabe</label>
+          <input type="text" id="propTitle" placeholder="z.B. Hund ausführen" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Kategorie / Sache</label>
+          <input type="text" id="propSache" placeholder="z.B. Garten / Tiere" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Beschreibung</label>
+          <textarea id="propDesc" placeholder="Was genau soll erledigt werden?" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Dauer (Minuten)</label>
+            <input type="number" id="propDuration" min="1" value="15" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Vorgeschlagene XP</label>
+            <input type="number" id="propXP" min="5" value="15" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          </div>
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="closeProposalModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-sm hover:bg-slate-700">
+            Abbrechen
+          </button>
+          <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-sm btn-action">
+            Vorschlag einreichen
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // State definition
+    let currentUser = null; // 'elke', 'martin', 'nikolai', 'amelie', 'admin'
+    let appState = {
+      users: {
+        elke: { id: 'elke', name: 'Elke', xp: 0, password: 'elke' },
+        martin: { id: 'martin', name: 'Martin', xp: 0, password: 'martin' },
+        nikolai: { id: 'nikolai', name: 'Nikolai', xp: 0, password: 'nikolai' },
+        amelie: { id: 'amelie', name: 'Amelie', xp: 0, password: 'amelie' }
+      },
+      adminPassword: 'admin',
+      reward: 'Pizza-Abend 🍕 & Kinogutschein für den Gewinner!',
+      penalty: 'Spülmaschine ausräumen & Mülldienst für die ganze Woche! 🧹',
+      resetDate: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 16),
+      tasks: [],
+      logs: []
+    };
+
+    const API_URL = '/api';
+
+    // INITIALIZATION
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadState();
+      checkAuthSession();
+      setInterval(syncLoop, 4000); // Poll server / check expiration timers every 4s
+    });
+
+    // STATE SYNCING WITH NETLIFY BLOBS & LOCALSTORAGE FALLBACK
+    async function loadState() {
+      try {
+        const res = await fetch(API_URL);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.users) {
+            appState = data;
+            document.getElementById('syncStatus').innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-400 mr-1"></i> Netlify Blobs Aktiv`;
+            saveLocalBackup();
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Netlify Blobs nicht verfügbar, nutze localStorage Fallback:', err);
+      }
+      
+      // Fallback
+      const local = localStorage.getItem('family_xp_state');
+      if (local) {
+        try {
+          appState = JSON.parse(local);
+          document.getElementById('syncStatus').innerHTML = `<i class="fa-solid fa-hard-drive text-amber-400 mr-1"></i> Lokaler Speicher (Netlify Offline)`;
+        } catch(e){}
+      }
+    }
+
+    async function saveState() {
+      saveLocalBackup();
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ state: appState })
+        });
+      } catch (err) {
+        console.warn('Blobs save error:', err);
+      }
+    }
+
+    function saveLocalBackup() {
+      localStorage.setItem('family_xp_state', JSON.stringify(appState));
+    }
+
+    async function syncLoop() {
+      checkReservationExpirations();
+      checkWeeklyReset();
+      await loadState();
+      renderUI();
+    }
+
+    // AUTHENTICATION
+    function checkAuthSession() {
+      const savedUser = sessionStorage.getItem('family_xp_user');
+      if (savedUser) {
+        currentUser = savedUser;
+        document.getElementById('loginModal').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        renderUI();
+      } else {
+        document.getElementById('loginModal').classList.remove('hidden');
+        document.getElementById('app').classList.add('hidden');
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const userKey = document.getElementById('loginUserSelect').value;
+      const pass = document.getElementById('loginPassword').value;
+      const errorEl = document.getElementById('loginError');
+
+      if (userKey === 'admin') {
+        if (pass === appState.adminPassword) {
+          currentUser = 'admin';
+          sessionStorage.setItem('family_xp_user', 'admin');
+          errorEl.classList.add('hidden');
+          document.getElementById('loginModal').classList.add('hidden');
+          document.getElementById('app').classList.remove('hidden');
+          renderUI();
+        } else {
+          errorEl.classList.remove('hidden');
+        }
+      } else {
+        const u = appState.users[userKey];
+        if (u && u.password === pass) {
+          currentUser = userKey;
+          sessionStorage.setItem('family_xp_user', userKey);
+          errorEl.classList.add('hidden');
+          document.getElementById('loginModal').classList.add('hidden');
+          document.getElementById('app').classList.remove('hidden');
+          renderUI();
+        } else {
+          errorEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('family_xp_user');
+      currentUser = null;
+      document.getElementById('loginPassword').value = '';
+      checkAuthSession();
+    }
+
+    // RESERVATION EXPIRATION CHECK (-10 XP Penalty)
+    function checkReservationExpirations() {
+      const NOW = Date.now();
+      const FIVE_HOURS = 5 * 60 * 60 * 1000;
+      let stateChanged = false;
+
+      appState.tasks.forEach(task => {
+        if (task.status === 'reserved' && task.reservedAt) {
+          if (NOW - task.reservedAt > FIVE_HOURS) {
+            // Expired! Penalty -10 XP
+            const penaltyUser = task.reservedBy;
+            if (appState.users[penaltyUser]) {
+              appState.users[penaltyUser].xp = Math.max(-50, appState.users[penaltyUser].xp - 10);
+              addLog(`❌ Reservierung abgelaufen! ${appState.users[penaltyUser].name} verliert 10 XP für "${task.title}".`);
+            }
+            // Reset task status to official
+            task.status = 'official';
+            task.reservedBy = null;
+            task.reservedAt = null;
+            stateChanged = true;
+          }
+        }
+      });
+
+      if (stateChanged) saveState();
+    }
+
+    // WEEKLY RESET CHECK
+    function checkWeeklyReset() {
+      if (!appState.resetDate) return;
+      const targetTime = new Date(appState.resetDate).getTime();
+      if (Date.now() >= targetTime) {
+        // Automatic reset
+        Object.keys(appState.users).forEach(u => {
+          appState.users[u].xp = 0;
+        });
+        // Push reset date by 7 days
+        appState.resetDate = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 16);
+        addLog(`🔄 Wochen-Reset durchgeführt! Alle XP wurden auf 0 zurückgesetzt.`);
+        saveState();
+      }
+    }
+
+    function addLog(msg) {
+      appState.logs.unshift({
+        id: 'log_' + Date.now(),
+        text: msg,
+        time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+      });
+      if (appState.logs.length > 20) appState.logs.pop();
+    }
+
+    // RENDER FUNCTIONS
+    function renderUI() {
+      // Current User Info
+      const userNameEl = document.getElementById('currentUserName');
+      const userAvatar = document.getElementById('userAvatar');
+      
+      if (currentUser === 'admin') {
+        userNameEl.innerText = 'Administrator';
+        userAvatar.innerText = '⚙️';
+        document.getElementById('adminAuthNotice').classList.add('hidden');
+        document.getElementById('adminPanelControls').classList.remove('hidden');
+      } else {
+        const u = appState.users[currentUser];
+        userNameEl.innerText = u ? u.name : currentUser;
+        userAvatar.innerText = u ? u.name.charAt(0).toUpperCase() : 'U';
+        document.getElementById('adminAuthNotice').classList.remove('hidden');
+        document.getElementById('adminPanelControls').classList.add('hidden');
+      }
+
+      // Banner Info
+      document.getElementById('rewardText').innerText = appState.reward || 'Keine eingestellt';
+      document.getElementById('penaltyText').innerText = appState.penalty || 'Keine eingestellt';
+      
+      if (appState.resetDate) {
+        const d = new Date(appState.resetDate);
+        document.getElementById('resetCountdown').innerText = d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } else {
+        document.getElementById('resetCountdown').innerText = 'Kein Datum';
+      }
+
+      // Badges count
+      const propCount = appState.tasks.filter(t => t.status === 'proposed').length;
+      const activeCount = appState.tasks.filter(t => t.status === 'in_progress' || t.status === 'done').length;
+      document.getElementById('proposalBadge').innerText = propCount;
+      document.getElementById('activeBadge').innerText = activeCount;
+
+      renderLeaderboard();
+      renderOfficialTasks();
+      renderProposals();
+      renderActiveTasks();
+      renderAdminPassList();
+      renderLogs();
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboardList');
+      list.innerHTML = '';
+
+      const usersArr = Object.values(appState.users).sort((a, b) => b.xp - a.xp);
+      const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+
+      usersArr.forEach((u, idx) => {
+        const isSelf = u.id === currentUser;
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-xl flex items-center justify-between transition ${isSelf ? 'bg-indigo-900/40 border border-indigo-500/50' : 'bg-slate-800/60 border border-slate-700/50'}`;
+        
+        card.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl">${medals[idx] || '👤'}</span>
+            <div>
+              <div class="font-black text-white text-base flex items-center gap-2">
+                ${u.name} ${isSelf ? '<span class="text-[10px] bg-indigo-500 text-white px-2 py-0.5 rounded-full uppercase">Du</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-400">Wochenpunkte</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-black ${u.xp < 0 ? 'text-rose-400' : 'text-amber-400'}">${u.xp} <span class="text-xs font-bold text-slate-300">XP</span></div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderOfficialTasks() {
+      const container = document.getElementById('officialTasksList');
+      container.innerHTML = '';
+
+      const officialTasks = appState.tasks.filter(t => t.status === 'official' || t.status === 'reserved');
+
+      if (officialTasks.length === 0) {
+        container.innerHTML = `<div class="col-span-2 text-center py-8 text-slate-500 text-sm">Keine offenen offiziellen Aufgaben vorhanden.</div>`;
+        return;
+      }
+
+      officialTasks.forEach(task => {
+        const card = document.createElement('div');
+        card.className = "glass-card rounded-2xl p-5 border border-slate-800 flex flex-col justify-between space-y-4";
+
+        let reservedInfo = '';
+        if (task.status === 'reserved') {
+          const resUser = appState.users[task.reservedBy]?.name || task.reservedBy;
+          const timeLeftMin = Math.max(0, Math.round(( (task.reservedAt + 5*3600*1000) - Date.now() ) / 60000));
+          reservedInfo = `
+            <div class="bg-amber-950/60 border border-amber-500/40 rounded-xl p-2.5 text-xs text-amber-300 font-medium">
+              🔒 Reserviert von <strong>${resUser}</strong> (Noch ca. ${timeLeftMin} Min.)
+            </div>
+          `;
+        }
+
+        let actionBtn = '';
+        if (task.status === 'official') {
+          actionBtn = `
+            <div class="flex gap-2">
+              <button onclick="reserveTask('${task.id}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold py-2 px-3 rounded-xl text-xs btn-action">
+                <i class="fa-solid fa-clock mr-1"></i> Reservieren (5 Std.)
+              </button>
+              <button onclick="startTask('${task.id}')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-3 rounded-xl text-xs btn-action">
+                <i class="fa-solid fa-play mr-1"></i> Sofort Starten
+              </button>
+            </div>
+          `;
+        } else if (task.status === 'reserved' && task.reservedBy === currentUser) {
+          actionBtn = `
+            <button onclick="startTask('${task.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs btn-action">
+              <i class="fa-solid fa-play mr-1"></i> Jetzt Aufgabe starten
+            </button>
+          `;
+        }
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <span class="text-[10px] uppercase font-black px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                ${task.sache || 'Haushalt'}
+              </span>
+              <span class="text-amber-400 font-black text-sm">
+                +${task.xp} XP
+              </span>
+            </div>
+            <h3 class="font-bold text-white text-base">${task.title}</h3>
+            <p class="text-xs text-slate-400 mt-1">${task.description || 'Keine Beschreibung'}</p>
+            <div class="text-xs text-slate-500 mt-2 flex items-center gap-1">
+              <i class="fa-solid fa-stopwatch"></i> Richtzeit: ${task.durationMinutes} Minuten
+            </div>
+          </div>
+          ${reservedInfo}
+          ${actionBtn}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderProposals() {
+      const container = document.getElementById('proposedTasksList');
+      container.innerHTML = '';
+
+      const proposals = appState.tasks.filter(t => t.status === 'proposed');
+
+      if (proposals.length === 0) {
+        container.innerHTML = `<div class="col-span-2 text-center py-8 text-slate-500 text-sm">Keine aktuellen Vorschläge.</div>`;
+        return;
+      }
+
+      proposals.forEach(prop => {
+        const card = document.createElement('div');
+        card.className = "glass-card rounded-2xl p-5 border border-slate-800 space-y-3";
+
+        const approvalsCount = prop.creationApprovals ? prop.creationApprovals.length : 0;
+        const hasApproved = prop.creationApprovals && prop.creationApprovals.includes(currentUser);
+        const isCreator = prop.createdBy === currentUser;
+        const creatorName = appState.users[prop.createdBy]?.name || prop.createdBy;
+
+        let approveBtn = '';
+        if (currentUser === 'admin') {
+          approveBtn = `<button onclick="adminDirectApprove('${prop.id}')" class="w-full bg-indigo-600 text-white font-bold text-xs py-2 rounded-xl">Admin: Sofort Genehmigen</button>`;
+        } else if (isCreator) {
+          approveBtn = `<div class="text-[11px] text-slate-500 italic text-center">Von dir vorgeschlagen (braucht 2 Bestätigungen)</div>`;
+        } else if (hasApproved) {
+          approveBtn = `<div class="text-[11px] text-emerald-400 font-bold text-center"><i class="fa-solid fa-check"></i> Von dir bereits bestätigt</div>`;
+        } else {
+          approveBtn = `
+            <button onclick="approveProposal('${prop.id}')" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 px-3 rounded-xl text-xs btn-action">
+              <i class="fa-solid fa-thumbs-up mr-1"></i> Vorschlag Bestätigen (${approvalsCount}/2)
+            </button>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                ${prop.sache}
+              </span>
+              <h3 class="font-bold text-white text-sm mt-1">${prop.title}</h3>
+            </div>
+            <span class="text-amber-400 font-bold text-xs">+${prop.xp} XP</span>
+          </div>
+          <p class="text-xs text-slate-400">${prop.description || ''}</p>
+          <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+            <span>Von: <strong>${creatorName}</strong></span>
+            <span>⏱️ ${prop.durationMinutes} Min</span>
+          </div>
+          <div class="pt-2 border-t border-slate-800">
+            ${approveBtn}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderActiveTasks() {
+      const container = document.getElementById('activeTasksList');
+      container.innerHTML = '';
+
+      const activeList = appState.tasks.filter(t => t.status === 'in_progress' || t.status === 'done');
+
+      if (activeList.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">Aktuell wird keine Aufgabe bearbeitet oder wartet auf Bestätigung.</div>`;
+        return;
+      }
+
+      activeList.forEach(task => {
+        const card = document.createElement('div');
+        card.className = "glass-card rounded-2xl p-5 border border-slate-800 space-y-4";
+
+        const workerName = appState.users[task.activeUser]?.name || task.activeUser;
+
+        if (task.status === 'in_progress') {
+          const elapsedSec = Math.floor((Date.now() - task.startedAt) / 1000);
+          const elapsedMin = Math.floor(elapsedSec / 60);
+          const targetSec = task.durationMinutes * 60;
+          const pct = Math.min(100, Math.round((elapsedSec / targetSec) * 100));
+
+          const isWorker = task.activeUser === currentUser;
+
+          card.innerHTML = `
+            <div class="flex justify-between items-center">
+              <div>
+                <span class="text-xs font-bold text-indigo-400 flex items-center gap-2">
+                  <span class="animate-pulse w-2 h-2 rounded-full bg-indigo-400"></span> Wird gerade ausgeführt
+                </span>
+                <h3 class="font-bold text-white text-base mt-0.5">${task.title}</h3>
+                <div class="text-xs text-slate-400">Ausgeführt von: <strong>${workerName}</strong></div>
+              </div>
+              <span class="text-amber-400 font-bold text-sm">+${task.xp} XP</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs text-slate-400 mb-1">
+                <span>Verstrichene Zeit: ${elapsedMin} / ${task.durationMinutes} Min.</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            ${isWorker ? `
+              <button onclick="finishTask('${task.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs btn-action">
+                <i class="fa-solid fa-circle-check mr-1"></i> Erledigt! (Zur Bestätigung einreichen)
+              </button>
+            ` : `
+              <div class="text-xs text-slate-500 italic text-center">Aufgabe läuft... Kontrolliere später das Ergebnis.</div>
+            `}
+          `;
+        } else if (task.status === 'done') {
+          const approvalsCount = task.completionApprovals ? task.completionApprovals.length : 0;
+          const hasApproved = task.completionApprovals && task.completionApprovals.includes(currentUser);
+          const isWorker = task.activeUser === currentUser;
+
+          let confirmBtn = '';
+          if (currentUser === 'admin') {
+            confirmBtn = `<button onclick="adminDirectVerify('${task.id}')" class="w-full bg-indigo-600 text-white font-bold text-xs py-2 rounded-xl">Admin: Sofort Bestätigen & XP vergeben</button>`;
+          } else if (isWorker) {
+            confirmBtn = `<div class="text-xs text-amber-400 text-center font-medium">Wartet auf Bestätigung von 2 Familienmitgliedern (${approvalsCount}/2)</div>`;
+          } else if (hasApproved) {
+            confirmBtn = `<div class="text-xs text-emerald-400 text-center font-bold"><i class="fa-solid fa-check"></i> Du hast die Erledigung bestätigt</div>`;
+          } else {
+            confirmBtn = `
+              <button onclick="approveCompletion('${task.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs btn-action">
+                <i class="fa-solid fa-check-double mr-1"></i> Erledigung bestätigen (${approvalsCount}/2)
+              </button>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="flex justify-between items-center">
+              <div>
+                <span class="text-xs font-bold text-emerald-400">
+                  <i class="fa-solid fa-hourglass-half"></i> Wartet auf Freigabe
+                </span>
+                <h3 class="font-bold text-white text-base mt-0.5">${task.title}</h3>
+                <div class="text-xs text-slate-400">Ausgeführt von: <strong>${workerName}</strong></div>
+              </div>
+              <span class="text-amber-400 font-bold text-sm">+${task.xp} XP</span>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800">
+              ${confirmBtn}
+            </div>
+          `;
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderAdminPassList() {
+      const container = document.getElementById('adminPasswordList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      Object.values(appState.users).forEach(u => {
+        const row = document.createElement('div');
+        row.className = "flex items-center justify-between bg-slate-800/80 p-3 rounded-xl text-xs";
+        row.innerHTML = `
+          <span class="font-bold text-white">${u.name}</span>
+          <div class="flex items-center space-x-2">
+            <input type="text" value="${u.password}" id="pass_input_${u.id}" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs w-28">
+            <button onclick="updateUserPassword('${u.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1 rounded-lg">Speichern</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      // Admin password row
+      const adminRow = document.createElement('div');
+      adminRow.className = "flex items-center justify-between bg-purple-950/40 border border-purple-500/30 p-3 rounded-xl text-xs";
+      adminRow.innerHTML = `
+        <span class="font-bold text-purple-300">⚙️ Admin Bereich Passwort</span>
+        <div class="flex items-center space-x-2">
+          <input type="text" value="${appState.adminPassword}" id="pass_input_admin" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs w-28">
+          <button onclick="updateAdminPassword()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3 py-1 rounded-lg">Speichern</button>
+        </div>
+      `;
+      container.appendChild(adminRow);
+    }
+
+    function renderLogs() {
+      const container = document.getElementById('activityLog');
+      if (!container) return;
+      container.innerHTML = '';
+      if (!appState.logs || appState.logs.length === 0) {
+        container.innerHTML = '<div>Keine Aktivitäten.</div>';
+        return;
+      }
+      appState.logs.forEach(l => {
+        const div = document.createElement('div');
+        div.className = "border-b border-slate-800/50 pb-1";
+        div.innerHTML = `<span class="text-slate-500 font-mono">[${l.time}]</span> ${l.text}`;
+        container.appendChild(div);
+      });
+    }
+
+    // ACTIONS & HANDLERS
+
+    // Reserve task
+    function reserveTask(taskId) {
+      if (currentUser === 'admin') {
+        alert('Der Admin muss keine Aufgaben reservieren!');
+        return;
+      }
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (task) {
+        task.status = 'reserved';
+        task.reservedBy = currentUser;
+        task.reservedAt = Date.now();
+        addLog(`${appState.users[currentUser].name} hat "${task.title}" für 5 Stunden reserviert.`);
+        saveState();
+        renderUI();
+      }
+    }
+
+    // Start task
+    function startTask(taskId) {
+      if (currentUser === 'admin') {
+        alert('Der Admin führt Aufgaben nicht aus!');
+        return;
+      }
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (task) {
+        task.status = 'in_progress';
+        task.activeUser = currentUser;
+        task.startedAt = Date.now();
+        addLog(`${appState.users[currentUser].name} hat die Aufgabe "${task.title}" gestartet.`);
+        saveState();
+        switchTab('active');
+      }
+    }
+
+    // Finish task (move to done for confirmations)
+    function finishTask(taskId) {
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (task) {
+        task.status = 'done';
+        task.completionApprovals = [];
+        addLog(`${appState.users[currentUser].name} hat "${task.title}" fertiggestellt. Bitte um Bestätigung!`);
+        saveState();
+        renderUI();
+      }
+    }
+
+    // Approve completion (2 confirmations needed)
+    function approveCompletion(taskId) {
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      if (!task.completionApprovals) task.completionApprovals = [];
+
+      if (!task.completionApprovals.includes(currentUser)) {
+        task.completionApprovals.push(currentUser);
+      }
+
+      if (task.completionApprovals.length >= 2) {
+        // Award XP!
+        const worker = task.activeUser;
+        if (appState.users[worker]) {
+          appState.users[worker].xp += task.xp;
+          addLog(`🎉 "${task.title}" wurde von 2 Personen bestätigt! ${appState.users[worker].name} erhält +${task.xp} XP!`);
+        }
+        // Remove completed task or reset status
+        appState.tasks = appState.tasks.filter(t => t.id !== taskId);
+      } else {
+        addLog(`${appState.users[currentUser].name} hat die Erledigung von "${task.title}" bestätigt (${task.completionApprovals.length}/2).`);
+      }
+
+      saveState();
+      renderUI();
+    }
+
+    function adminDirectVerify(taskId) {
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (task) {
+        const worker = task.activeUser;
+        if (appState.users[worker]) {
+          appState.users[worker].xp += task.xp;
+          addLog(`⚙️ Admin hat "${task.title}" direkt freigegeben. ${appState.users[worker].name} erhält +${task.xp} XP!`);
+        }
+        appState.tasks = appState.tasks.filter(t => t.id !== taskId);
+        saveState();
+        renderUI();
+      }
+    }
+
+    // Proposals
+    function openNewProposalModal() {
+      document.getElementById('proposalModal').classList.remove('hidden');
+      document.getElementById('proposalModal').classList.add('flex');
+    }
+
+    function closeProposalModal() {
+      document.getElementById('proposalModal').classList.add('hidden');
+      document.getElementById('proposalModal').classList.remove('flex');
+    }
+
+    function submitProposal(e) {
+      e.preventDefault();
+      const title = document.getElementById('propTitle').value;
+      const sache = document.getElementById('propSache').value;
+      const desc = document.getElementById('propDesc').value;
+      const duration = parseInt(document.getElementById('propDuration').value) || 15;
+      const xp = parseInt(document.getElementById('propXP').value) || 15;
+
+      const newTask = {
+        id: 'task_' + Date.now(),
+        title,
+        sache,
+        description: desc,
+        durationMinutes: duration,
+        xp,
+        createdBy: currentUser,
+        status: 'proposed',
+        creationApprovals: []
+      };
+
+      appState.tasks.push(newTask);
+      addLog(`${appState.users[currentUser]?.name || 'Jemand'} hat eine neue Aufgabe vorgeschlagen: "${title}".`);
+      saveState();
+      closeProposalModal();
+      switchTab('proposals');
+    }
+
+    function approveProposal(taskId) {
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      if (!task.creationApprovals) task.creationApprovals = [];
+      if (!task.creationApprovals.includes(currentUser)) {
+        task.creationApprovals.push(currentUser);
+      }
+
+      if (task.creationApprovals.length >= 2) {
+        task.status = 'official';
+        addLog(`✅ Der Vorschlag "${task.title}" hat 2 Bestätigungen erhalten und ist jetzt eine offizielle Aufgabe!`);
+      } else {
+        addLog(`${appState.users[currentUser].name} hat den Vorschlag "${task.title}" bestätigt (${task.creationApprovals.length}/2).`);
+      }
+
+      saveState();
+      renderUI();
+    }
+
+    function adminDirectApprove(taskId) {
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (task) {
+        task.status = 'official';
+        addLog(`⚙️ Admin hat den Vorschlag "${task.title}" direkt genehmigt.`);
+        saveState();
+        renderUI();
+      }
+    }
+
+    // Admin Task Creation
+    function adminCreateTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('adminTaskTitle').value;
+      const sache = document.getElementById('adminTaskSache').value;
+      const desc = document.getElementById('adminTaskDesc').value;
+      const duration = parseInt(document.getElementById('adminTaskDuration').value) || 15;
+      const xp = parseInt(document.getElementById('adminTaskXP').value) || 20;
+
+      const newTask = {
+        id: 'task_' + Date.now(),
+        title,
+        sache,
+        description: desc,
+        durationMinutes: duration,
+        xp,
+        createdBy: 'admin',
+        status: 'official',
+        creationApprovals: []
+      };
+
+      appState.tasks.push(newTask);
+      addLog(`⚙️ Neue offizielle Aufgabe vom Admin erstellt: "${title}".`);
+      saveState();
+      
+      document.getElementById('adminTaskTitle').value = '';
+      document.getElementById('adminTaskDesc').value = '';
+      switchTab('tasks');
+    }
+
+    function saveAdminSettings(e) {
+      e.preventDefault();
+      appState.reward = document.getElementById('adminRewardInput').value;
+      appState.penalty = document.getElementById('adminPenaltyInput').value;
+      appState.resetDate = document.getElementById('adminResetDateInput').value;
+
+      addLog(`⚙️ Admin hat die Wochen-Einstellungen aktualisiert.`);
+      saveState();
+      renderUI();
+      alert('Einstellungen erfolgreich gespeichert!');
+    }
+
+    function manualResetXP() {
+      if (confirm('Möchtest du wirklich alle Wochen-XP auf 0 zurücksetzen?')) {
+        Object.keys(appState.users).forEach(u => {
+          appState.users[u].xp = 0;
+        });
+        addLog('⚙️ Admin hat alle XP manuell auf 0 zurückgesetzt.');
+        saveState();
+        renderUI();
+      }
+    }
+
+    function updateUserPassword(userId) {
+      const val = document.getElementById(`pass_input_${userId}`).value;
+      if (val && appState.users[userId]) {
+        appState.users[userId].password = val;
+        saveState();
+        alert(`Passwort für ${appState.users[userId].name} geändert!`);
+      }
+    }
+
+    function updateAdminPassword() {
+      const val = document.getElementById('pass_input_admin').value;
+      if (val) {
+        appState.adminPassword = val;
+        saveState();
+        alert('Admin-Passwort geändert!');
+      }
+    }
+
+    // TAB NAVIGATION
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('bg-indigo-600', 'text-white');
+        el.classList.add('bg-slate-800', 'text-slate-300');
+      });
+
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tabBtn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+        activeBtn.classList.add('bg-indigo-600', 'text-white');
+      }
+
+      // Pre-fill Admin form inputs if opening admin tab
+      if (tabId === 'admin') {
+        document.getElementById('adminRewardInput').value = appState.reward || '';
+        document.getElementById('adminPenaltyInput').value = appState.penalty || '';
+        document.getElementById('adminResetDateInput').value = appState.resetDate || '';
+      }
+
+      renderUI();
+    }
+  </script>
+</body>
+</html>
